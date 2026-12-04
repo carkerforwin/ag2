@@ -1,0 +1,21 @@
+# AG2 私服依赖
+# Python 3.12（main.py 使用多行 f-string，3.9 会语法错误）
+#
+# 推荐用 uv 直接运行，不装到全局：
+#   uv run --with fastapi --with uvicorn ... uvicorn main:app
+#
+# 或者：
+#   pip install -r requirements.txt
+
+# 核心（必需）
+fastapi
+uvicorn[standard]
+protobuf
+orjson
+
+# 可选：IP 归属地（缺了该列显示空白，不影响服务）
+maxminddb
+
+# 可选：从 Octo 资源包解出 banner（缺了 banner 走静态缓存）
+UnityPy
+Pillow

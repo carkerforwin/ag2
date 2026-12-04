@@ -1,0 +1,51 @@
+# AG2 私服 systemd 单元
+#
+# 放置：/etc/systemd/system/ag2.service
+# 启用：systemctl daemon-reload && systemctl enable --now ag2
+#
+# 关键点：
+#   1. Linux 上 `--host ::` 默认就是双栈（net.ipv6.bindv6only=0），
+#      不需要像 Windows 那样开两个 uvicorn。
+#   2. 端口 80 需要 CAP_NET_BIND_SERVICE。用非 root 用户跑更安全；
+#      如果坚持用 root，删掉 User/Group/AmbientCapabilities 三行即可。
+#   3. 环境变量优先写在 /etc/ag2/ag2.env，改配置不用动本文件。
+
+[Unit]
+Description=AG2 Private Server (Alternative Girls 2)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ag2
+Group=ag2
+WorkingDirectory=/opt/ag2
+
+# uv 的缓存写到 HOME 下；useradd 时家目录设成了 /opt/ag2
+Environment="HOME=/opt/ag2"
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+
+# 环境变量集中放这里，改配置不用动本文件
+# （install.sh 会生成，包含 AG2_ADMIN_TOKEN 等）
+EnvironmentFile=-/etc/ag2/ag2.env
+
+ExecStart=/usr/local/bin/uv run --with fastapi --with uvicorn --with protobuf --with orjson --with maxminddb --with UnityPy --with Pillow uvicorn main:app --host :: --port 80
+
+# 允许非 root 绑定 80
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+Restart=always
+RestartSec=5s
+# 冷启动要加载 71 MB master_config + 建 blob 索引，给足时间
+TimeoutStartSec=300s
+TimeoutStopSec=30s
+
+# 文件句柄：166k 个资源文件 + 并发请求
+LimitNOFILE=65535
+
+# 内存保护：master_config 常驻 + /api 131 MB 峰值，别被 OOM 先杀
+OOMScoreAdjust=-200
+
+[Install]
+WantedBy=multi-user.target

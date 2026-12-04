@@ -1,0 +1,82 @@
+# ============================================================
+# 运行时数据 —— 含玩家存档/账号/照片，绝对不能进仓库
+# ============================================================
+user_states/
+user_states_bak_*/
+photos/
+accounts.json
+user_index.json
+profiles.json
+friends.json
+devices.json
+ip_control.json
+room_likes.json
+served_apks.json
+master_version.txt
+master_mode.txt
+server_version.txt
+blob_index.pkl
+
+# ============================================================
+# 游戏数据 —— 体积大 + 版权归 CyberAgent，不随仓库分发
+# ============================================================
+octo_assets/
+octo_db.json
+octocacheevai_raw
+master_config.json
+static/
+saves_decrypted/
+geoip/
+exports/
+stage_override/
+stage_override.before_*/
+empty_responses.json
+offline_stories.json
+parrot_config.json
+octo_config.json
+event_assets.json
+event_logo_map.txt
+boss_table.json
+mob_table.json
+
+# ============================================================
+# 构建产物 / 安装包 / 签名
+# ============================================================
+releases/
+*.apk
+*.jks
+*.keystore
+
+# ============================================================
+# 日志与归档
+# ============================================================
+logs/
+archive/
+backups/
+*.log
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.python-version
+
+# ============================================================
+# 本地配置 / 编辑器
+# ============================================================
+.env
+.env.*
+*.local
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 本地推送辅助脚本
+push-to-github.bat
+
+# 临时推送令牌（用完即删）
+.token.txt
