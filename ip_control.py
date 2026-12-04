@@ -443,20 +443,18 @@ def _scanner_verdict(request, path):
 def check(request, path: str):
     """Decide whether to serve this request. None = allow, Response = deny.
 
-    ★ 2026-10-05 用户要求：**把 IP 拦截整套关掉** —— 白名单、黑名单、密码门
-      全部不再生效，任何地址都能连。上面那些实现（gate / allow / block /
-      lease / hits）代码都还在，只是不再被调用；要恢复就把紧跟的
-      `return None` 删掉即可。
+    ★ 2026-10-05 用户要求关掉过 IP 拦截（当时的短路是 `return None`）。
+    ★ 2026-12-04 用户要求**重新开启** —— 短路已删除，下面的黑白名单逻辑
+      重新生效。当前 mode=blacklist：只挡黑名单里的扫描器/代理网段，
+      其他地址一律放行。
 
     ★ 2026-10-09 新增：**自动拦截扫描器**。这一条**独立于上面的开关** ——
-      mode=off 的语义是「不做人工的准入控制」，不是「欢迎扫描器」，两件事
-      分开。判据见 _scanner_verdict()，它只认扫描器，不碰游戏客户端、
+      判据见 _scanner_verdict()，它只认扫描器，不碰游戏客户端、
       浏览器和工具脚本。
     """
     verdict = _scanner_verdict(request, path)
     if verdict is not None:
         return verdict
-    return None
 
     ip = client_ip(request)
     if not ip:
